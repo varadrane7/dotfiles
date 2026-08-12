@@ -12,7 +12,7 @@ fi
 export ZSH="$HOME/.oh-my-zsh"
 
 # Autocomplete
-# source /opt/homebrew/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh
+source /opt/homebrew/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh
 
 
 # Set name of the theme to load --- if set to "random", it will
@@ -115,9 +115,12 @@ export ZSH_COMPDUMP=$ZSH/cache/.zcompdump-$HOST
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
-alias vim="nvim"
+
+## All ALises
 alias brewski='brew update && brew upgrade && brew autoremove && brew cleanup; brew doctor'
 alias python='python3'
+
+# End of Aliases
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
@@ -126,34 +129,21 @@ fpath=(/Users/varadrane7/.docker/completions $fpath)
 autoload -Uz compinit
 compinit
 # End of Docker CLI completions
-export PATH="/opt/homebrew/opt/mysql-client@8.4/bin:$PATH"
-export PATH="$HOME/tools:$PATH"
 
-# bun completions
-[ -s "/Users/varadrane7/.bun/_bun" ] && source "/Users/varadrane7/.bun/_bun"
-
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
 fpath+=/opt/homebrew/share/zsh-completions; autoload -U compinit && compinit
-
-source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # Added by Antigravity
 export PATH="/Users/varadrane7/.antigravity/antigravity/bin:$PATH"
 export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
 
-# Dotnet related settings
-export DOTNET_CLI_TELEMETRY_OPTOUT=1
-export PATH="$HOME/.local/bin:$PATH"
-
 # Added by Antigravity IDE
 export PATH="/Users/varadrane7/.antigravity-ide/antigravity-ide/bin:$PATH"
 
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/varadrane7/.lmstudio/bin"
-# End of LM Studio CLI section
-
+# Added to handle GPG Keys
 export GPG_TTY=$(tty)
 
+# Dont save ZSh History in home filder
 unset HISTFILE
+
+# Dont save ZCOMPDUMP files in home
+export ZSH_COMPDUMP='/dev/null'
