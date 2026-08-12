@@ -155,3 +155,5 @@ export PATH="$PATH:/Users/varadrane7/.lmstudio/bin"
 # End of LM Studio CLI section
 
 export GPG_TTY=$(tty)
+
+unset HISTFILE
