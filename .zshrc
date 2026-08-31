@@ -5,14 +5,24 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# Silence p10k's "console output during init" warning in IDE terminals
+# (VS Code / Antigravity print extra stuff before the prompt loads; harmless).
+typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
+
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
-# Autocomplete
-source /opt/homebrew/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh
+# Keep completion cache out of $HOME (was scattering .zcompdump* files there).
+# Must be set BEFORE oh-my-zsh.sh runs its own compinit, or this is ignored.
+export ZSH_COMPDUMP="$HOME/.cache/zsh/zcompdump-${ZSH_VERSION}"
+[[ -d "$HOME/.cache/zsh" ]] || mkdir -p "$HOME/.cache/zsh"
+
+# Extra completion dirs — added to fpath BEFORE oh-my-zsh's single compinit
+# call below, so we don't need (and don't pay for) a second compinit.
+fpath=(/Users/varadrane7/.docker/completions /opt/homebrew/share/zsh-completions $fpath)
 
 
 # Set name of the theme to load --- if set to "random", it will
@@ -89,8 +99,6 @@ source $ZSH/oh-my-zsh.sh
 
 # export MANPATH="/usr/local/man:$MANPATH"
 
-export ZSH_COMPDUMP=$ZSH/cache/.zcompdump-$HOST
-
 # You may need to manually set your language environment
 # export LANG=en_US.UTF-8
 
@@ -124,13 +132,6 @@ alias python='python3'
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(/Users/varadrane7/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
-# End of Docker CLI completions
-
-fpath+=/opt/homebrew/share/zsh-completions; autoload -U compinit && compinit
 
 # Added by Antigravity
 export PATH="/Users/varadrane7/.antigravity/antigravity/bin:$PATH"
@@ -142,8 +143,18 @@ export PATH="/Users/varadrane7/.antigravity-ide/antigravity-ide/bin:$PATH"
 # Added to handle GPG Keys
 export GPG_TTY=$(tty)
 
-# Dont save ZSh History in home filder
-unset HISTFILE
+# Keep shell history out of $HOME, but keep it — this is what makes the
+# up-arrow / Ctrl-R search work, including in IDE integrated terminals.
+[[ -d "$HOME/.cache/zsh" ]] || mkdir -p "$HOME/.cache/zsh"
+export HISTFILE="$HOME/.cache/zsh/history"
+export HISTSIZE=10000
+export SAVEHIST=10000
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_SPACE
 
-# Dont save ZCOMPDUMP files in home
-export ZSH_COMPDUMP='/dev/null'
+# Autosuggestions (fish-style, ghost-text suggestions — doesn't touch arrow keys)
+source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# Claude
+export PATH="$HOME/.local/bin:$PATH"
