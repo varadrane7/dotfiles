@@ -159,5 +159,9 @@ source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 # Claude
 export PATH="$HOME/.local/bin:$PATH"
 
-# Rust and Cargo
-export PATH="$HOME/.cargo/bin:$PATH"
+# Terminal title = current folder name only (overrides oh-my-zsh's default
+# "user@host: path" title). Works in Terminal.app, iTerm2, etc.
+function set_win_title() {
+  print -Pn "\e]0;%1~\a"
+}
+precmd_functions+=(set_win_title)
