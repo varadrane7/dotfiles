@@ -158,3 +158,6 @@ source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # Claude
 export PATH="$HOME/.local/bin:$PATH"
+
+# Rust and Cargo
+export PATH="$HOME/.cargo/bin:$PATH"
