@@ -23,6 +23,7 @@
 #   ws up                          create a tmux session per org (runs at boot)
 #   ws ls                          show orgs, their accounts and repos
 set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"   # claude, also over plain `ssh host cmd`
 
 ROOT="${WS_ROOT:-$HOME/coding}"
 die() { echo "ws: $*" >&2; exit 1; }
