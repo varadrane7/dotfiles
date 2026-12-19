@@ -46,8 +46,8 @@ if is_mac; then
   # couch Acme  → attach straight to that org's session
   couch() { ssh -t couch-gaming "~/.local/bin/ws up >/dev/null; tmux attach -t '=${1:-personal}'"; }
   # fwd 3000 [8080…] → forward localhost ports from couch-gaming over the shared SSH link
-  fwd()   { ssh -O check couch-gaming 2>/dev/null || ssh -fNT couch-gaming; for p in "$@"; do ssh -O forward -L "$p:localhost:$p" couch-gaming && echo "localhost:$p → couch-gaming:$p"; done; }
-  unfwd() { for p in "$@"; do ssh -O cancel -L "$p:localhost:$p" couch-gaming; done; }
+  fwd()   { ssh -O check couch-gaming 2>/dev/null || ssh -fNT couch-gaming; for p in "$@"; do ssh -O forward -L "${p}:localhost:${p}" couch-gaming && echo "localhost:${p} → couch-gaming:${p}"; done; }
+  unfwd() { for p in "$@"; do ssh -O cancel -L "${p}:localhost:${p}" couch-gaming; done; }
 fi
 
 # ── Misc ─────────────────────────────────────────────────────────────────────
