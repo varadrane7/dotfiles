@@ -11,6 +11,31 @@ Ghostty or sleeping the Mac stops nothing. Show this guide any time: `ws help`.
 3. Leave with `Ctrl-b d`, or close Ghostty. The work continues.
 4. Come back with `couch <Org>`.
 
+## Personal projects
+
+`personal` is an org like any other, so the same commands work. Its repos live in
+`~/coding/personal/<repo>` and use your own Claude and GitHub logins.
+
+1. On the Mac, run `couch` (no name needed).
+2. Start Claude in a repo: `cw personal <task> <repo>`, for example
+   `cw personal lights homeassistant`.
+3. Resume that repo's last conversation: `cw personal lights homeassistant --continue`
+
+| Want | Run on couch-gaming |
+|---|---|
+| Work without Claude | `cd ~/coding/personal/<repo>` in a shell window |
+| Add a repo from GitHub | `ws clone personal owner/repo` |
+| Start a new project | `mkdir ~/coding/personal/<name>`, then `cw personal <task> <name>` |
+| Restart a repo's containers | `docker compose restart` in its folder |
+| See its logs | `docker compose logs -f --tail 50` in its folder |
+
+Personal tasks edit the repo folder itself, not a worktree, because some of those
+folders run live services. Two tasks in one repo therefore change the same files.
+
+If you move a folder that has containers, run `docker compose stop` first, then
+`docker compose up -d` in the new place. Add `--force-recreate` if a container
+cannot find a file at the old path.
+
 ## Keys (press Ctrl-b, let go, then the key)
 
 | Keys | Does |
