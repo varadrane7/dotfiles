@@ -13,6 +13,8 @@ git clone https://github.com/varadrane7/dotfiles ~/coding/dotfiles && ~/coding/d
 
 ## Workspace on couch-gaming
 
+Day-to-day how-to: [docs/workspace.md](docs/workspace.md), or run `ws help` on either machine.
+
 ```
 ~/coding/
   personal/                 account: personal  (homeassistant, njt-history, …)

@@ -47,6 +47,6 @@ cmd+=(CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 "$HOME/.local/bin/claude" --permissio
 cmd+=(${args[@]+"${args[@]}"})
 
 printf -v line '%q ' "${cmd[@]}"
-# Keep a finished Claude window on screen so its last output stays readable.
-tmux new-window -t "=$org:" -n "$task" -c "$dir" "$line" \; set-option -w remain-on-exit on
+# A clean exit closes the window; a crash keeps it open so the error stays readable (close: Ctrl-b X).
+tmux new-window -t "=$org:" -n "$task" -c "$dir" "$line" \; set-option -w remain-on-exit failed
 echo "started $org:$task in ${dir/#$HOME/\~} ($acct)"

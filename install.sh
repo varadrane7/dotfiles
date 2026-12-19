@@ -10,7 +10,7 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 skip() {
   case $1 in
-    README.md|install.sh|Brewfile|linux/*|.gitignore) return 0;;
+    README.md|docs/*|install.sh|Brewfile|linux/*|.gitignore) return 0;;
     .config/ghostty/*|.hammerspoon/*|.ssh/config.d/*) [[ $OS != Darwin ]];;
     *) return 1;;
   esac

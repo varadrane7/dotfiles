@@ -22,6 +22,7 @@
 #   ws adopt <path>… [--org Org]   link existing repos into an org (default: personal); never moves them
 #   ws up                          create a tmux session per org (runs at boot)
 #   ws ls                          show orgs, their accounts and repos
+#   ws help                        show the how-to guide (docs/workspace.md)
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"   # claude, also over plain `ssh host cmd`
 
@@ -131,5 +132,6 @@ case "${1:-}" in
   adopt)   shift; cmd_adopt "$@";;
   up)      shift; cmd_up;;
   ls|"")   cmd_ls;;
-  *) sed -n '2,24p' "$0"; exit 1;;
+  help)    cat "$(dirname "$(realpath "$0")")/../../docs/workspace.md";;
+  *) sed -n '2,25p' "$0"; exit 1;;
 esac

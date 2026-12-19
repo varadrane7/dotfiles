@@ -57,3 +57,6 @@ local front = hs.application.frontmostApplication()
 if front and front:bundleID() == GHOSTTY then paste:enable() end
 
 hs.autoLaunch(true)
+
+-- Typing the path needs Accessibility. Asking also adds Hammerspoon to that list.
+if not hs.accessibilityState() then hs.accessibilityState(true) end
