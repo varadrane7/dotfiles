@@ -4,7 +4,7 @@
 #
 #   cw <Org> <task> [repo] [claude args…]
 #   cw acme fix-auth api
-#   cw personal ha-dash homeassistant --continue   # resume after a reboot
+#   cw personal fix-login my-app --continue   # resume after a reboot
 #   cw acme hotfix api --no-worktree               # work in the repo folder itself
 #
 # In orgs with WORKTREE=yes (.org/org.env), each task in a repo gets its own git

@@ -18,8 +18,8 @@ Ghostty or sleeping the Mac stops nothing. Show this guide any time: `ws help`.
 
 1. On the Mac, run `couch` (no name needed).
 2. Start Claude in a repo: `cw personal <task> <repo>`, for example
-   `cw personal lights homeassistant`.
-3. Resume that repo's last conversation: `cw personal lights homeassistant --continue`
+   `cw personal fix-login my-app`.
+3. Resume that repo's last conversation: `cw personal fix-login my-app --continue`
 
 | Want | Run on couch-gaming |
 |---|---|

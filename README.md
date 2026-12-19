@@ -17,7 +17,7 @@ Day-to-day how-to: [docs/workspace.md](docs/workspace.md), or run `ws help` on e
 
 ```
 ~/coding/
-  personal/                 account: personal  (homeassistant, njt-history, …)
+  personal/                 account: personal  (my-app, …)
   Acme/                     account: work
     CLAUDE.md               org-wide instructions for Claude
     .org/                   org.env, gitconfig, settings.json, plugin/ (skills, agents, MCP)
