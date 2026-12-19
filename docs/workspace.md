@@ -60,8 +60,8 @@ System Settings > Privacy & Security > Accessibility.
 | Add an org | `ws login <account>`, then `ws new-org <Org> <account>` |
 | Add an existing folder without moving it | `ws adopt <path> --org <Org>` |
 
-Claude refuses a worktree in a folder you have not trusted yet. Once per new org,
-run `cw <Org> setup` and accept the trust question.
+The first worktree task in each repo asks whether you trust the repo. Accept, then
+type `/exit`, and the worktree session opens by itself. This happens once per repo.
 
 Org-wide notes for Claude go in `<Org>/CLAUDE.md`. Org skills and agents go in
 `<Org>/.org/plugin/`, and org settings in `<Org>/.org/settings.json`.
