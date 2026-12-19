@@ -10,7 +10,7 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 skip() {
   case $1 in
-    README.md|docs/*|install.sh|Brewfile|linux/*|.gitignore) return 0;;
+    README.md|docs/*|install.sh|Brewfile|linux/*|macos/*|.gitignore) return 0;;
     .config/ghostty/*|.hammerspoon/*|.ssh/config.d/*) [[ $OS != Darwin ]];;
     *) return 1;;
   esac
@@ -47,6 +47,7 @@ mac() {
   command -v brew >/dev/null || die "install Homebrew first: https://brew.sh"
   brew bundle --no-upgrade --file "$DOT/Brewfile"
   omz
+  swift "$DOT/macos/default-terminal.swift" || true
   echo
   echo "Mac done. Open Ghostty, and give Hammerspoon Accessibility access when it asks."
 }

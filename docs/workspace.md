@@ -71,6 +71,7 @@ window, type `exit`. If you close an org's last window, its session ends;
 | Copy text from couch-gaming | Select it with the mouse, then `Cmd+V` on the Mac |
 | Paste a screenshot or a file copied in Finder | `Ctrl+Shift+V` in Ghostty |
 | Open a dev server on the Mac | `fwd 3000` in a Mac tab, then `localhost:3000`; stop with `unfwd 3000` |
+| Accept the grey suggestion | Right arrow; `Option+F` takes one word |
 | Drop-down terminal | `` Ctrl+` `` |
 
 `Ctrl+Shift+V` needs Hammerspoon, and `` Ctrl+` `` needs Ghostty, turned on in
