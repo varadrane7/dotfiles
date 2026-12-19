@@ -1,6 +1,6 @@
+if [[ $OSTYPE == darwin* ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 
-eval "$(/opt/homebrew/bin/brew shellenv)"
-
-
-# User-local binaries (claude, graphify)
-export PATH="/Users/varadrane7/.local/bin:$PATH"
+# User-local binaries (claude, cw, graphify)
+export PATH="$HOME/.local/bin:$PATH"

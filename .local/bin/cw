@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# cw — open a Code Mode Claude session as a new tmux window in an org's session.
+# (Not named "cc": that is the C compiler, and ~/.local/bin comes first in PATH.)
+#
+#   cw <Org> <task> [repo] [claude args…]
+#   cw acme fix-auth api
+#   cw personal ha-dash homeassistant --continue   # resume after a reboot
+#   cw acme refactor api --worktree refactor       # parallel work in one repo
+#
+# The window gets the org's Claude account, GitHub account, org settings and
+# org plugin. Code Mode and auto mode are always on (auto mode lets long-running
+# code keep going while nobody is attached).
+set -euo pipefail
+ROOT="${WS_ROOT:-$HOME/coding}"
+org=${1:?usage: cw <Org> <task> [repo] [claude args…]}; task=${2:?task name}; shift 2
+repo=""; [[ $# -gt 0 && $1 != -* ]] && { repo=$1; shift; }
+
+d="$ROOT/$org"; [[ -f $d/.org/org.env ]] || { echo "cw: no org '$org' (see: ws ls)" >&2; exit 1; }
+acct=$(source "$d/.org/org.env"; echo "$ACCOUNT")
+dir="$d${repo:+/$repo}"; [[ -d $dir ]] || { echo "cw: no folder $dir" >&2; exit 1; }
+
+tmux has-session -t "=$org" 2>/dev/null || "$(dirname "$0")/ws" up >/dev/null
+
+cmd=(env -u CLAUDE_CONFIG_DIR -u GH_CONFIG_DIR)
+# "personal" is the default login (~/.claude, ~/.config/gh); other accounts are isolated.
+[[ $acct == personal ]] || cmd+=("CLAUDE_CONFIG_DIR=$HOME/.claude-$acct" "GH_CONFIG_DIR=$HOME/.config/gh-$acct")
+cmd+=(CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 "$HOME/.local/bin/claude" --permission-mode auto --plugin-dir "$d/.org/plugin")
+[[ -s $d/.org/settings.json && $(tr -d ' \n' < "$d/.org/settings.json") != "{}" ]] && cmd+=(--settings "$d/.org/settings.json")
+cmd+=("$@")
+
+printf -v line '%q ' "${cmd[@]}"
+# Keep a finished Claude window on screen so its last output stays readable.
+tmux new-window -t "=$org:" -n "$task" -c "$dir" "$line" \; set-option -w remain-on-exit on
+echo "started $org:$task in ${dir/#$HOME/\~} ($acct)"

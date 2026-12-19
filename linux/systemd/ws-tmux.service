@@ -1,0 +1,13 @@
+# ~/.config/systemd/user/ws-tmux.service — one tmux session per org at boot.
+[Unit]
+Description=tmux sessions for the ~/coding workspace
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/ws up
+ExecStop=/usr/bin/tmux kill-server
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# ws — manage the ~/coding workspace on couch-gaming.
+#
+# Layout
+#   ~/coding/<Org>/                one folder per org; "personal" is just another org
+#     CLAUDE.md                    org-wide instructions (Claude loads it from parent dirs)
+#     .org/org.env                 ACCOUNT=<claude account>, GIT_NAME, GIT_EMAIL
+#     .org/gitconfig               git identity + gh credentials for repos in this org
+#     .org/settings.json           org Claude settings (passed with --settings)
+#     .org/plugin/                 org skills, agents, hooks, MCP servers (a Claude plugin)
+#     <repo>/ ...                  cloned repos
+#
+# Accounts (shared by any number of orgs)
+#   personal                       the default logins: ~/.claude and ~/.config/gh
+#   ~/.claude-<account>/           Claude login, history, memory of any other account
+#   ~/.config/gh-<account>/        GitHub CLI login of any other account
+#
+# Commands
+#   ws login <account>             sign in Claude + GitHub for an account
+#   ws new-org <Org> <account>     create an org folder bound to an account
+#   ws clone <Org> <owner/repo>…   clone repos into an org with its GitHub account
+#   ws adopt <path>… [--org Org]   link existing repos into an org (default: personal); never moves them
+#   ws up                          create a tmux session per org (runs at boot)
+#   ws ls                          show orgs, their accounts and repos
+set -euo pipefail
+
+ROOT="${WS_ROOT:-$HOME/coding}"
+die() { echo "ws: $*" >&2; exit 1; }
+
+org_dir()  { local d="$ROOT/$1"; [[ -f $d/.org/org.env ]] || die "no org '$1' (ws new-org $1 <account>)"; echo "$d"; }
+org_env()  { ( source "$(org_dir "$1")/.org/org.env"; echo "${!2:-}" ); }
+orgs()     { for f in "$ROOT"/*/.org/org.env; do [[ -f $f ]] && basename "$(dirname "$(dirname "$f")")"; done; }
+
+# Run a command as an account. "personal" uses the default logins.
+as_acct() {
+  local acct=$1; shift
+  if [[ $acct == personal ]]; then env -u CLAUDE_CONFIG_DIR -u GH_CONFIG_DIR "$@"
+  else env CLAUDE_CONFIG_DIR="$HOME/.claude-$acct" GH_CONFIG_DIR="$HOME/.config/gh-$acct" "$@"; fi
+}
+
+cmd_login() {
+  local acct=${1:?account}
+  [[ $acct == personal ]] && die "personal uses the default logins: run 'claude auth login' and 'gh auth login'"
+  mkdir -p "$HOME/.claude-$acct" "$HOME/.config/gh-$acct"; chmod 700 "$HOME/.claude-$acct"
+  echo "── Claude ($acct) ──"
+  as_acct "$acct" claude auth login
+  echo "── GitHub ($acct) ──"
+  as_acct "$acct" gh auth login --git-protocol https --web
+}
+
+cmd_new_org() {
+  local org=${1:?Org} acct=${2:?account} d="$ROOT/$1"
+  [[ -e $d/.org/org.env ]] && die "org '$org' already exists"
+  mkdir -p "$d/.org/plugin/.claude-plugin" "$d/.org/plugin/skills" "$d/.org/plugin/agents"
+  read -rp "Git name for $org commits: " gname
+  read -rp "Git email for $org commits: " gemail
+  cat > "$d/.org/org.env" <<EOF
+ACCOUNT=$acct
+GIT_NAME="$gname"
+GIT_EMAIL="$gemail"
+EOF
+  local gh_env="GH_CONFIG_DIR=\$HOME/.config/gh-$acct "; [[ $acct == personal ]] && gh_env=""
+  cat > "$d/.org/gitconfig" <<EOF
+[user]
+	name = $gname
+	email = $gemail
+[credential "https://github.com"]
+	helper =
+	helper = !${gh_env}gh auth git-credential
+EOF
+  echo '{}' > "$d/.org/settings.json"
+  cat > "$d/.org/plugin/.claude-plugin/plugin.json" <<EOF
+{ "name": "$(echo "$org" | tr '[:upper:]' '[:lower:]')-org", "description": "Skills, agents and tools for $org", "version": "0.1.0" }
+EOF
+  [[ -f $d/CLAUDE.md ]] || printf '# %s\n\nOrg-wide notes for Claude: conventions, where things live, how to run things.\n' "$org" > "$d/CLAUDE.md"
+  # Route git identity for every repo under this folder.
+  git config --global --get-all "includeIf.gitdir:$d/.path" >/dev/null 2>&1 \
+    || git config --global --add "includeIf.gitdir:$d/.path" "$d/.org/gitconfig"
+  echo "created $d (account: $acct)"
+  tmux has-session 2>/dev/null && cmd_up || true
+}
+
+cmd_clone() {
+  local org=${1:?Org}; shift
+  local d acct; d=$(org_dir "$org"); acct=$(org_env "$org" ACCOUNT)
+  for repo in "$@"; do
+    ( cd "$d" && as_acct "$acct" gh repo clone "$repo" )
+  done
+}
+
+cmd_adopt() {
+  local org=personal paths=()
+  while (($#)); do case $1 in --org) org=$2; shift 2;; *) paths+=("$1"); shift;; esac; done
+  local d; d=$(org_dir "$org")
+  for p in "${paths[@]}"; do
+    p=$(realpath "$p"); local name; name=$(basename "$p")
+    [[ -e $d/$name ]] && { echo "skip $name (exists in $org)"; continue; }
+    # Git matches the real path, so give the linked repo the org's identity explicitly.
+    git config --global --get-all "includeIf.gitdir:$p/.path" >/dev/null 2>&1 \
+      || git config --global --add "includeIf.gitdir:$p/.path" "$d/.org/gitconfig"
+    ln -s "$p" "$d/$name" && echo "$org/$name → $p"
+  done
+}
+
+cmd_up() {
+  # Sweep old clipboard uploads from the Mac.
+  find "$HOME/.cache/clip" -type f -mtime +7 -delete 2>/dev/null || true
+  for org in $(orgs); do
+    tmux has-session -t "=$org" 2>/dev/null && continue
+    local acct; acct=$(org_env "$org" ACCOUNT)
+    local vars=(-e WS_ORG="$org")
+    [[ $acct == personal ]] || vars+=(-e CLAUDE_CONFIG_DIR="$HOME/.claude-$acct" -e GH_CONFIG_DIR="$HOME/.config/gh-$acct")
+    env -u CLAUDE_CONFIG_DIR -u GH_CONFIG_DIR tmux new-session -d -s "$org" -n shell -c "$ROOT/$org" "${vars[@]}"
+    echo "tmux session: $org ($acct)"
+  done
+}
+
+cmd_ls() {
+  for org in $(orgs); do
+    printf '%-14s account=%s\n' "$org" "$(org_env "$org" ACCOUNT)"
+    for r in "$ROOT/$org"/*/; do [[ -d $r ]] && printf '    %s\n' "$(basename "$r")"; done
+  done
+}
+
+case "${1:-}" in
+  login)   shift; cmd_login "$@";;
+  new-org) shift; cmd_new_org "$@";;
+  clone)   shift; cmd_clone "$@";;
+  adopt)   shift; cmd_adopt "$@";;
+  up)      shift; cmd_up;;
+  ls|"")   cmd_ls;;
+  *) sed -n '2,24p' "$0"; exit 1;;
+esac
