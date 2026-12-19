@@ -44,7 +44,8 @@ alias claude-work='CLAUDE_CONFIG_DIR=$HOME/.claude-work claude'
 if is_mac; then
   # couch            → attach to the tmux workspace on couch-gaming (personal session)
   # couch Acme  → attach straight to that org's session
-  couch() { ssh -t couch-gaming "~/.local/bin/ws up >/dev/null; tmux attach -t '=${1:-personal}'"; }
+  couch() { ssh -t couch-gaming "~/.local/bin/ws up >/dev/null; tmux -u attach -t '=${1:-personal}'"; }
+  # (tmux -u: ssh passes no locale, and without one tmux draws symbols as underscores)
   # fwd 3000 [8080…] → forward localhost ports from couch-gaming over the shared SSH link
   fwd()   { ssh -O check couch-gaming 2>/dev/null || ssh -fNT couch-gaming; for p in "$@"; do ssh -O forward -L "${p}:localhost:${p}" couch-gaming && echo "localhost:${p} → couch-gaming:${p}"; done; }
   unfwd() { for p in "$@"; do ssh -O cancel -L "${p}:localhost:${p}" couch-gaming; done; }
