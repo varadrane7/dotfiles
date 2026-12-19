@@ -4,7 +4,7 @@
 # Layout
 #   ~/coding/<Org>/                one folder per org; "personal" is just another org
 #     CLAUDE.md                    org-wide instructions (Claude loads it from parent dirs)
-#     .org/org.env                 ACCOUNT=<claude account>, GIT_NAME, GIT_EMAIL
+#     .org/org.env                 ACCOUNT=<claude account>, GIT_NAME, GIT_EMAIL, WORKTREE
 #     .org/gitconfig               git identity + gh credentials for repos in this org
 #     .org/settings.json           org Claude settings (passed with --settings)
 #     .org/plugin/                 org skills, agents, hooks, MCP servers (a Claude plugin)
@@ -59,6 +59,7 @@ cmd_new_org() {
 ACCOUNT=$acct
 GIT_NAME="$gname"
 GIT_EMAIL="$gemail"
+WORKTREE=$([[ $org == personal ]] && echo no || echo yes)
 EOF
   local gh_env="GH_CONFIG_DIR=\$HOME/.config/gh-$acct "; [[ $acct == personal ]] && gh_env=""
   cat > "$d/.org/gitconfig" <<EOF

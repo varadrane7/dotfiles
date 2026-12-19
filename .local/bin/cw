@@ -5,7 +5,10 @@
 #   cw <Org> <task> [repo] [claude args…]
 #   cw acme fix-auth api
 #   cw personal ha-dash homeassistant --continue   # resume after a reboot
-#   cw acme refactor api --worktree refactor       # parallel work in one repo
+#   cw acme hotfix api --no-worktree               # work in the repo folder itself
+#
+# In orgs with WORKTREE=yes (.org/org.env), each task in a repo gets its own git
+# worktree, <repo>/.claude/worktrees/<task>. Same task name = same worktree.
 #
 # The window gets the org's Claude account, GitHub account, org settings and
 # org plugin. Code Mode and auto mode are always on (auto mode lets long-running
@@ -19,6 +22,21 @@ d="$ROOT/$org"; [[ -f $d/.org/org.env ]] || { echo "cw: no org '$org' (see: ws l
 acct=$(source "$d/.org/org.env"; echo "$ACCOUNT")
 dir="$d${repo:+/$repo}"; [[ -d $dir ]] || { echo "cw: no folder $dir" >&2; exit 1; }
 
+wt=$(source "$d/.org/org.env"; echo "${WORKTREE:-no}"); resume=no; args=()
+for a in "$@"; do
+  case $a in
+    --no-worktree) wt=no; continue;;
+    -w|--worktree|--worktree=*) wt=no;;
+    -c|--continue|-r|--resume|--resume=*) resume=yes;;
+  esac
+  args+=("$a")
+done
+if [[ $wt == yes && -n $repo && -e $dir/.git ]]; then
+  # Conversations belong to the folder they ran in, so resume inside the worktree.
+  if [[ $resume == no ]]; then args+=(--worktree "$task")
+  elif [[ -d $dir/.claude/worktrees/$task ]]; then dir="$dir/.claude/worktrees/$task"; fi
+fi
+
 tmux has-session -t "=$org" 2>/dev/null || "$(dirname "$0")/ws" up >/dev/null
 
 cmd=(env -u CLAUDE_CONFIG_DIR -u GH_CONFIG_DIR)
@@ -26,7 +44,7 @@ cmd=(env -u CLAUDE_CONFIG_DIR -u GH_CONFIG_DIR)
 [[ $acct == personal ]] || cmd+=("CLAUDE_CONFIG_DIR=$HOME/.claude-$acct" "GH_CONFIG_DIR=$HOME/.config/gh-$acct")
 cmd+=(CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 "$HOME/.local/bin/claude" --permission-mode auto --plugin-dir "$d/.org/plugin")
 [[ -s $d/.org/settings.json && $(tr -d ' \n' < "$d/.org/settings.json") != "{}" ]] && cmd+=(--settings "$d/.org/settings.json")
-cmd+=("$@")
+cmd+=(${args[@]+"${args[@]}"})
 
 printf -v line '%q ' "${cmd[@]}"
 # Keep a finished Claude window on screen so its last output stays readable.

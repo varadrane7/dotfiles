@@ -34,7 +34,7 @@ credentials follow the folder you're in.
 | `ws clone <Org> owner/repo…` | Clone with that org's GitHub account |
 | `ws adopt <path>… [--org Org]` | Link existing repos in (default `personal`), never moves them |
 | `ws ls` | Orgs, accounts, repos |
-| `cw <Org> <task> [repo] [args]` | New Code Mode Claude window in that org's tmux session |
+| `cw <Org> <task> [repo] [args]` | New Code Mode Claude window in that org's tmux session; each task gets its own git worktree unless `WORKTREE=no` in `org.env` or `--no-worktree` |
 
 ## From the Mac
 
